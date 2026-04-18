@@ -5,7 +5,6 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import "dotenv/config";
 
 import connectDB from "./configs/db.js";
 import connectCloudinary from "./configs/cloudinary.js";
@@ -26,16 +25,13 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { sanitizeRequest } from "./middleware/sanitizeMiddleware.js";
 
-// ========================
-// DB CONNECT
-// ========================
 connectDB();
 connectCloudinary();
 
 const app = express();
 
 // ========================
-// STRIPE WEBHOOK (RAW BODY MUST BE FIRST)
+// STRIPE WEBHOOK (MUST BE FIRST)
 // ========================
 app.post(
     "/api/stripe",
@@ -44,7 +40,7 @@ app.post(
 );
 
 // ========================
-// CORS CONFIG (FIXED FOR VERCEL + LOCAL)
+// CORS FIX (LOCAL + VERCEL + RENDER)
 // ========================
 const allowedOrigins = [
     "http://localhost:5173",
@@ -57,24 +53,30 @@ app.use(cors({
         if (!origin) return callback(null, true);
         if (allowedOrigins.includes(origin)) {
             return callback(null, true);
-        } else {
-            return callback(null, true); // safe fallback (avoid crash)
         }
+        return callback(null, true);
     },
     credentials: true
 }));
 
+// fallback headers (extra safety)
+app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Credentials", "true");
+    next();
+});
+
 // ========================
-// SECURITY MIDDLEWARES
+// SECURITY
 // ========================
 app.use(helmet());
 
 app.use(
     rateLimit({
         windowMs: 15 * 60 * 1000,
-        limit: Number(process.env.RATE_LIMIT_MAX || 300),
-        standardHeaders: "draft-7",
-        legacyHeaders: false,
+        limit: 300,
     })
 );
 
@@ -108,7 +110,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 // ========================
-// START SERVER
+// SERVER START
 // ========================
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
