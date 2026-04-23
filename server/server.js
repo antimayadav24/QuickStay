@@ -46,21 +46,21 @@ app.post(
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",
-    "https://quickstay-jet.vercel.app"
-];
+    "https://quickstay-jet.vercel.app",
+    process.env.FRONTEND_URL
+].filter(Boolean);
 
 app.use(cors({
-    origin: function (origin, callback) {
-        if (!origin) return callback(null, true);
-
-        if (allowedOrigins.includes(origin)) {
-            return callback(null, true);
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
         }
-
-        // allow production backend calls (safe fallback)
-        return callback(null, true);
     },
-    credentials: true
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 /* ========================
