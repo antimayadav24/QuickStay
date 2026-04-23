@@ -44,10 +44,11 @@ const AllRooms = () => {
     ];
 
     const priceRanges = [
-        '0 to 500',
-        '500 to 1000',
-        '1000 to 2000',
-        '2000 to 3000',
+        '0 to 1000',
+        '1000 to 3000',
+        '3000 to 6000',
+        '6000 to 10000',
+        '10000 to 50000',
     ];
 
     const sortOptions = [
@@ -126,75 +127,130 @@ const AllRooms = () => {
     }
 
     return (
-        <div className='flex flex-col-reverse lg:flex-row items-start justify-between pt-28 md:pt-35 px-4 md:px-16 lg:px-24 xl:px-32'>
-            <div>
-                {/* Main Title */}
-                <div className="flex flex-col items-start text-left">
-                    <h1 className='font-playfair text-4xl md:text-[40px]'>Hotel Rooms</h1>
-                    <p className='text-sm md:text-base text-gray-500/90 mt-2 max-w-174'>Take advantage of our limited-time offers and special packages to enhance your stay and create unforgettable memories.</p>
+        <div className='flex flex-col lg:flex-row items-start justify-between pt-28 md:pt-35 px-4 md:px-16 lg:px-24 xl:px-32 gap-10'>
+            
+            {/* Filters Sidebar */}
+            <div className="bg-white w-full lg:w-72 border border-gray-200 rounded-xl shadow-sm overflow-hidden sticky top-36">
+                <div className={`flex items-center justify-between px-5 py-4 border-b border-gray-100`}>
+                    <p className='text-sm font-bold text-gray-800 uppercase tracking-wider'>Filters</p>
+                    <button onClick={clearFilters} className='text-xs font-medium text-indigo-600 hover:underline'>CLEAR ALL</button>
                 </div>
-
-                {filteredRooms.map((room) => (
-                    <div key={room._id} className='flex flex-col md:flex-row items-start py-10 gap-6 border-b border-gray-300 last:pb-30 last:border-0'>
-                        {/* Room Image */}
-                        <img title='View Room Details' onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }} src={room.images[0]} alt="hotel-img" className='max-h-65 md:w-1/2 rounded-xl shadow-lg object-cover cursor-pointer' />
-                        <div className='md:w-1/2 flex flex-col gap-2'>
-                            <p className='text-gray-500'>{room.hotel.city}</p>
-                            <p onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }} className='text-gray-800 text-3xl font-playfair cursor-pointer' title='View Room Details'>{room.hotel.name}</p>
-                            <div className='flex items-center'>
-                                <StarRating />
-                                <p className='ml-2'>200+ reviews</p>
-                            </div>
-                            <div className='flex items-center gap-1 text-gray-500 mt-2 text-sm'>
-                                <img src={assets.locationIcon} alt="location-icon" />
-                                <span>{room.hotel.address}</span>
-                            </div>
-                            {/* Room Amenities */}
-                            <div className='flex flex-wrap items-center mt-3 mb-6 gap-4'>
-                                {room.amenities.map((item, index) => (
-                                    <div key={index} className='flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F5F5FF]/70'>
-                                        <img src={facilityIcons[item]} alt={item} className='w-5 h-5' />
-                                        <p className='text-xs'>{item}</p>
-                                    </div>
-                                ))}
-                            </div>
-                            {/* Room Price per Night */}
-                            <p className='text-xl font-medium text-gray-700'>${room.pricePerNight} /night</p>
+                
+                <div className='p-5 flex flex-col gap-8'>
+                    <div>
+                        <p className='text-xs font-bold text-gray-400 uppercase mb-3'>Room Type</p>
+                        <div className='flex flex-wrap gap-2'>
+                            {roomTypes.map((room, index) => (
+                                <button 
+                                    key={index}
+                                    onClick={() => handleFilterChange(!selectedFilters.roomType.includes(room), room, 'roomType')}
+                                    className={`px-3 py-1.5 rounded-full text-xs transition-all ${selectedFilters.roomType.includes(room) ? 'bg-indigo-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                                >
+                                    {room}
+                                </button>
+                            ))}
                         </div>
                     </div>
-                ))}
-            </div>
 
-            {/* Filters */}
-            <div className="bg-white w-80 border border-gray-300 text-gray-600 max-lg:mb-8 min-lg:mt-16">
-                <div className={`flex items-center justify-between px-5 py-2.5 min-lg:border-b border-gray-300 ${openFilters && "border-b"}`}>
-                    <p className='text-base font-medium text-gray-800'>FILTERS</p>
-                    <div className='text-xs cursor-pointer'>
-                        <span onClick={() => setOpenFilters(!openFilters)} className='lg:hidden'>
-                            {openFilters ? "HIDE" : "SHOW"}
-                        </span>
-                        <span onClick={clearFilters} className='hidden lg:block'>CLEAR</span>
-                    </div>
-                </div>
-                <div className={`${openFilters ? "h-auto" : "h-0 lg:h-auto"} overflow-hidden transition-all duration-700`}>
-                    <div className='px-5 pt-5'>
-                        <p className='font-medium text-gray-800 pb-2'>Popular filters</p>
-                        {roomTypes.map((room, index) => (
-                            <CheckBox key={index} label={room} selected={selectedFilters.roomType.includes(room)} onChange={(checked) => handleFilterChange(checked, room, 'roomType')} />
-                        ))}
-                    </div>
-                    <div className='px-5 pt-5'>
-                        <p className='font-medium text-gray-800 pb-2'>Price Range</p>
+                    <div>
+                        <p className='text-xs font-bold text-gray-400 uppercase mb-3'>Price Range</p>
                         {priceRanges.map((range, index) => (
                             <CheckBox key={index} label={`${currency} ${range}`} selected={selectedFilters.priceRange.includes(range)} onChange={(checked) => handleFilterChange(checked, range, 'priceRange')} />
-                        ))}</div>
-                    <div className="px-5 pt-5 pb-7">
-                        <p className="font-medium text-gray-800 pb-2">Sort By</p>
-                        {sortOptions.map((option, index) => (
-                            <RadioButton key={index} label={option} selected={selectedSort === option} onChange={() => handleSortChange(option)} />
                         ))}
                     </div>
+
+                    <div>
+                        <p className='text-xs font-bold text-gray-400 uppercase mb-3'>Sort By</p>
+                        <select 
+                            value={selectedSort} 
+                            onChange={(e) => setSelectedSort(e.target.value)}
+                            className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm outline-none"
+                        >
+                            <option value="">Default Sort</option>
+                            {sortOptions.map((opt, i) => <option key={i} value={opt}>{opt}</option>)}
+                        </select>
+                    </div>
                 </div>
+            </div>
+
+            {/* Main Content */}
+            <div className='flex-1 w-full'>
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <h1 className='font-playfair text-4xl font-bold text-gray-800'>Available Stays</h1>
+                        <p className='text-sm text-gray-500 mt-2'>Found {filteredRooms.length} properties matching your search</p>
+                    </div>
+                    {searchParams.get('destination') && (
+                        <div className='bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-100 flex items-center gap-2'>
+                            <span className='text-xs font-medium text-indigo-600'>Searching in: <span className='font-bold'>{searchParams.get('destination')}</span></span>
+                            <button onClick={() => setSearchParams({})} className='text-indigo-400 hover:text-indigo-600'>✕</button>
+                        </div>
+                    )}
+                </div>
+
+                {filteredRooms.length === 0 ? (
+                    <div className='text-center py-20 bg-white rounded-2xl border border-dashed border-gray-300'>
+                        <p className='text-gray-500'>No rooms found matching these filters.</p>
+                        <button onClick={clearFilters} className='mt-4 text-indigo-600 font-medium'>Reset Filters</button>
+                    </div>
+                ) : (
+                    <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-20'>
+                        {filteredRooms.map((room) => (
+                            <div key={room._id} className='bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col'>
+                                {/* Image Wrapper */}
+                                <div className="relative h-48 overflow-hidden">
+                                    <img 
+                                        onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }} 
+                                        src={room.images[0]} 
+                                        alt={room.hotel.name} 
+                                        className='w-full h-full object-cover group-hover:scale-110 transition-all duration-700 cursor-pointer' 
+                                    />
+                                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-gray-700 shadow-sm">
+                                        {room.roomType}
+                                    </div>
+                                    <div className="absolute top-3 right-3 bg-indigo-600 text-white px-2 py-1 rounded text-xs font-bold shadow-md">
+                                        {currency}{room.pricePerNight}
+                                    </div>
+                                </div>
+
+                                <div className='p-4 flex flex-col flex-1'>
+                                    <p className='text-[10px] font-bold text-indigo-500 uppercase tracking-widest'>{room.hotel.city}</p>
+                                    <h3 
+                                        onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }} 
+                                        className='text-lg font-bold text-gray-800 mt-1 line-clamp-1 cursor-pointer hover:text-indigo-600 transition-colors'
+                                    >
+                                        {room.hotel.name}
+                                    </h3>
+                                    
+                                    <div className='flex items-center gap-1 mt-2 text-[10px] text-gray-400'>
+                                        <img src={assets.locationIcon} alt="" className='w-3 h-3 opacity-50' />
+                                        <span className='line-clamp-1'>{room.hotel.address}</span>
+                                    </div>
+
+                                    <div className='flex flex-wrap gap-1 mt-4'>
+                                        {room.amenities.slice(0, 3).map((item, index) => (
+                                            <span key={index} className='px-2 py-1 bg-gray-50 rounded text-[9px] text-gray-500 border border-gray-100'>{item}</span>
+                                        ))}
+                                        {room.amenities.length > 3 && <span className='px-2 py-1 bg-gray-50 rounded text-[9px] text-gray-500 border border-gray-100'>+{room.amenities.length - 3} more</span>}
+                                    </div>
+
+                                    <div className="mt-auto pt-4 flex items-center justify-between border-t border-gray-50">
+                                        <div className='flex items-center gap-1'>
+                                            <StarRating />
+                                            <span className='text-[10px] text-gray-400'>(200+)</span>
+                                        </div>
+                                        <button 
+                                            onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }}
+                                            className='bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-indigo-600 transition-colors'
+                                        >
+                                            VIEW DETAILS
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     )

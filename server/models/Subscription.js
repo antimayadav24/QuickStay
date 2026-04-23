@@ -5,8 +5,8 @@ const { Schema } = mongoose;
 const subscriptionSchema = new Schema(
   {
     userId: { type: String, required: true, index: true },
-    hotelId: { type: String, required: true, index: true },
-    planType: { type: String, enum: ["monthly"], default: "monthly", required: true },
+    hotelId: { type: String, index: true }, // Optional for Global Sub
+    planType: { type: String, enum: ["monthly", "global_monthly"], default: "monthly", required: true },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
     status: { type: String, enum: ["active", "cancelled", "expired"], default: "active", required: true },
@@ -15,7 +15,8 @@ const subscriptionSchema = new Schema(
   { timestamps: true }
 );
 
-subscriptionSchema.index({ userId: 1, hotelId: 1 }, { unique: false });
+subscriptionSchema.index({ userId: 1, hotelId: 1 });
+subscriptionSchema.index({ userId: 1, planType: 1 });
 
 const Subscription = mongoose.model("Subscription", subscriptionSchema);
 

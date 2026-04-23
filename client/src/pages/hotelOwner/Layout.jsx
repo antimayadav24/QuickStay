@@ -1,18 +1,25 @@
 import React, { useEffect } from 'react'
 import Navbar from '../../components/hotelOwner/Navbar'
 import Sidebar from '../../components/hotelOwner/Sidebar'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { useAppContext } from '../../context/useAppContext'
 
 const Layout = () => {
 
-    const { isOwner, navigate } = useAppContext()
+    const { isOwner } = useAppContext()
+    const navigate = useNavigate()
 
     useEffect(() => {
-        if (!isOwner) {
+        // ❗ only redirect when value is confirmed
+        if (isOwner === false) {
             navigate('/')
         }
-    }, [isOwner])
+    }, [isOwner, navigate])
+
+    // ❗ loading state (very important)
+    if (isOwner === undefined || isOwner === null) {
+        return <div>Loading...</div>
+    }
 
     return (
         <div className='flex flex-col h-screen'>

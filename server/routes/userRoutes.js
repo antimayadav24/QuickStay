@@ -9,6 +9,6 @@ const userRouter = express.Router();
 
 // PROTECTED
 userRouter.get("/", protect, getUserData);
-userRouter.post("/store-recent-search", protect, storeRecentSearchedCities);
+userRouter.post("/add-search", protect, storeRecentSearchedCities);
 
 export default userRouter;

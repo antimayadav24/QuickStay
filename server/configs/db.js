@@ -2,15 +2,12 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
     try {
-        mongoose.connection.on("connected", () =>
-            console.log("MongoDB Connected ✅")
-        );
+        const conn = await mongoose.connect(process.env.MONGODB_URI);
 
-        // ✅ Sirf env wala URI use karo (extra kuch add mat karo)
-        await mongoose.connect(process.env.MONGODB_URI);
-
+        console.log(`MongoDB Connected: ${conn.connection.host} ✅`);
     } catch (error) {
-        console.error("DB Error:", error.message);
+        console.error("DB Connection Error ❌:", error.message);
+        process.exit(1); // server stop if DB fails
     }
 };
 

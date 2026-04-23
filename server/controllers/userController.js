@@ -51,7 +51,7 @@ export const storeRecentSearchedCities = async (req, res) => {
     await user.save();
     return successResponse(res, {}, "City added");
   } catch (error) {
-    logger.error("POST /api/user/store-recent-search error:", error);
+    logger.error("POST /api/user/add-search error:", error);
     return errorResponse(res, error.message, 500);
   }
 };

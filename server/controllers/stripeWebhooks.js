@@ -51,9 +51,11 @@ export const stripeWebhooks = async (request, response) => {
       if (session.mode === "subscription") {
         const userId = session?.metadata?.userId;
         const hotelId = session?.metadata?.hotelId;
+        const planType = session?.metadata?.planType || "monthly";
         const stripeSubscriptionId = session.subscription;
-        if (!userId || !hotelId || !stripeSubscriptionId) {
-          console.log("STRIPE WEBHOOK: subscription metadata missing", { userId, hotelId, stripeSubscriptionId });
+
+        if (!userId || !stripeSubscriptionId) {
+          console.log("STRIPE WEBHOOK: subscription metadata missing", { userId, stripeSubscriptionId });
         } else {
           const sub = await stripeInstance.subscriptions.retrieve(String(stripeSubscriptionId));
           const startDate = new Date((sub.current_period_start || Math.floor(Date.now() / 1000)) * 1000);
@@ -63,8 +65,8 @@ export const stripeWebhooks = async (request, response) => {
             { stripeSubscriptionId: String(stripeSubscriptionId) },
             {
               userId: String(userId),
-              hotelId: String(hotelId),
-              planType: "monthly",
+              hotelId: hotelId === "global" ? undefined : String(hotelId),
+              planType: String(planType),
               startDate,
               endDate,
               status: "active",

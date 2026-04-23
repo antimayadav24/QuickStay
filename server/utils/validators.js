@@ -18,16 +18,18 @@ export const requirePositiveInt = (value, field) => {
   return null;
 };
 
-export const validateHotelInput = ({ name, address, contact, city }) => {
+export const validateHotelInput = ({ name, address, contact, city, state }) => {
   const errors = [];
   const e1 = requireString(name, "name");
   const e2 = requireString(address, "address");
   const e3 = requireString(contact, "contact");
   const e4 = requireString(city, "city");
+  const e5 = requireString(state, "state");
   if (e1) errors.push(e1);
   if (e2) errors.push(e2);
   if (e3) errors.push(e3);
   if (e4) errors.push(e4);
+  if (e5) errors.push(e5);
   return errors;
 };
 

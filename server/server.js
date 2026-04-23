@@ -17,6 +17,7 @@ import roomRouter from "./routes/roomRoutes.js";
 import bookingRouter from "./routes/bookingRoutes.js";
 import subscriptionRouter from "./routes/subscriptionRoutes.js";
 import subscriptionAliasRouter from "./routes/subscriptionAliasRoutes.js";
+import marketingRouter from "./routes/marketingRoutes.js";
 
 import clerkWebhooks from "./controllers/clerkWebhooks.js";
 import { stripeWebhooks } from "./controllers/stripeWebhooks.js";
@@ -30,18 +31,18 @@ connectCloudinary();
 
 const app = express();
 
-// ========================
-// STRIPE WEBHOOK (MUST BE FIRST)
-// ========================
+/* ========================
+   STRIPE WEBHOOK (RAW BODY FIRST)
+======================== */
 app.post(
     "/api/stripe",
     express.raw({ type: "application/json" }),
     stripeWebhooks
 );
 
-// ========================
-// CORS FIX (LOCAL + VERCEL + RENDER)
-// ========================
+/* ========================
+   CORS (FIXED FOR LOCAL + VERCEL + RENDER)
+======================== */
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",
@@ -51,26 +52,20 @@ const allowedOrigins = [
 app.use(cors({
     origin: function (origin, callback) {
         if (!origin) return callback(null, true);
+
         if (allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
+
+        // allow production backend calls (safe fallback)
         return callback(null, true);
     },
     credentials: true
 }));
 
-// fallback headers (extra safety)
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "*");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    res.header("Access-Control-Allow-Credentials", "true");
-    next();
-});
-
-// ========================
-// SECURITY
-// ========================
+/* ========================
+   SECURITY HEADERS
+======================== */
 app.use(helmet());
 
 app.use(
@@ -80,16 +75,17 @@ app.use(
     })
 );
 
+/* ========================
+   GLOBAL MIDDLEWARE
+======================== */
 app.use(express.json());
 app.use(sanitizeRequest);
 app.use(requestLogger);
-
-// Clerk auth
 app.use(clerkMiddleware());
 
-// ========================
-// ROUTES
-// ========================
+/* ========================
+   ROUTES
+======================== */
 app.use("/api/clerk", clerkWebhooks);
 
 app.get("/", (req, res) => {
@@ -102,17 +98,19 @@ app.use("/api/rooms", roomRouter);
 app.use("/api/bookings", bookingRouter);
 app.use("/api/subscriptions", subscriptionRouter);
 app.use("/api/subscription", subscriptionAliasRouter);
+app.use("/api/marketing", marketingRouter);
 
-// ========================
-// ERROR HANDLING
-// ========================
+/* ========================
+   ERROR HANDLING
+======================== */
 app.use(notFound);
 app.use(errorHandler);
 
-// ========================
-// SERVER START
-// ========================
+/* ========================
+   START SERVER
+======================== */
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
     console.log("Server running on", PORT);
 });

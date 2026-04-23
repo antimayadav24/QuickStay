@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
 import { api } from "../lib/api";
 
-const currencySymbol = import.meta.env.VITE_CURRENCY || "$";
+const currencySymbol = import.meta.env.VITE_CURRENCY || "₹";
 
 const AppContext = createContext();
 
@@ -84,7 +84,8 @@ export const AppProvider = ({ children }) => {
             setIsOwner,
             showHotelReg,
             setShowHotelReg,
-            facilityIcons
+            facilityIcons,
+            fetchRooms
         }}>
             {children}
         </AppContext.Provider>

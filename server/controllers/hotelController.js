@@ -8,31 +8,66 @@ import { validateHotelInput } from "../utils/validators.js";
 // POST /api/hotels
 export const registerHotel = async (req, res) => {
   try {
-
-    const { name, address, contact, city } = req.body;
-
-    // ✅ Clerk user id use karo
+    const { name, address, contact, city, state } = req.body;
     const owner = req.auth?.userId;
 
-    if (!owner) {
-      return errorResponse(res, "Not authenticated", 401);
-    }
+    if (!owner) return errorResponse(res, "Not authenticated", 401);
 
-    const errors = validateHotelInput({ name, address, contact, city });
+    const errors = validateHotelInput({ name, address, contact, city, state });
     if (errors.length) return errorResponse(res, errors[0], 400, { errors });
 
-    // Check if User Already Registered
-    const hotel = await Hotel.findOne({ owner });
-    if (hotel) {
-      return errorResponse(res, "Hotel already registered", 409);
-    }
+    const newHotel = await Hotel.create({ name, address, contact, city, state, owner });
 
-    await Hotel.create({ name, address, contact, city, owner });
+    // Update user role to hotelOwner
+    await User.findByIdAndUpdate(owner, { role: 'hotelOwner' });
 
-    return successResponse(res, {}, "Hotel registered successfully", 201);
-
+    return successResponse(res, newHotel, "Hotel registered successfully", 201);
   } catch (error) {
     logger.error("REGISTER HOTEL error:", error);
+    return errorResponse(res, error.message, 500);
+  }
+};
+
+// API to get owner's hotel
+export const getOwnerHotel = async (req, res) => {
+  try {
+    const owner = req.auth?.userId;
+    const hotel = await Hotel.findOne({ owner });
+    if (!hotel) return errorResponse(res, "Hotel not found", 404);
+    return successResponse(res, hotel, "Hotel fetched successfully");
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
+};
+
+// API to update hotel
+export const updateHotel = async (req, res) => {
+  try {
+    const owner = req.auth?.userId;
+    const { name, address, contact, city, state } = req.body;
+    const hotel = await Hotel.findOneAndUpdate({ owner }, { name, address, contact, city, state }, { new: true });
+    if (!hotel) return errorResponse(res, "Hotel not found", 404);
+    return successResponse(res, hotel, "Hotel updated successfully");
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
+};
+
+// API to delete hotel
+export const deleteHotel = async (req, res) => {
+  try {
+    const owner = req.auth?.userId;
+    const hotel = await Hotel.findOneAndDelete({ owner });
+    if (!hotel) return errorResponse(res, "Hotel not found", 404);
+    
+    // Optional: Reset user role if no other hotels
+    const otherHotels = await Hotel.countDocuments({ owner });
+    if (otherHotels === 0) {
+        await User.findByIdAndUpdate(owner, { role: 'user' });
+    }
+
+    return successResponse(res, {}, "Hotel deleted successfully");
+  } catch (error) {
     return errorResponse(res, error.message, 500);
   }
 };

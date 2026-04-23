@@ -10,6 +10,7 @@ const roomSchema = new Schema(
     amenities: { type: Array, required: true },
     images: [{ type: String }],
     isAvailable: { type: Boolean, default: true },
+    rating: { type: Number, default: 4.5, min: 1, max: 5 },
   },
   { timestamps: true }
 );
